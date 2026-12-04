@@ -46,7 +46,7 @@ const hours = isEn ? hoursEn(business.openingHours) : business.openingHoursText;
       </p>
       {hours && <p class="mt-1">{hours}</p>}
       <p class="mt-1">
-        {isEn ? 'Phone & WhatsApp: ' : 'الهاتف وواتساب: '}<a dir="ltr" class="font-semibold" href={`tel:+965${business.phone}`}>{business.phone}</a>
+        {isEn ? 'WhatsApp: ' : 'واتساب: '}<a dir="ltr" class="font-semibold" href={isEn ? waLink(`Hello ${business.nameEn}, I have a question about sofas.`) : waGeneral()} target="_blank" rel="noopener">{business.phone}</a>
       </p>
       <a class="btn btn-wa mt-3 px-4 py-2" href={isEn ? waLink(`Hello ${business.nameEn}, I have a question about sofas.`) : waGeneral()} target="_blank" rel="noopener">{isEn ? 'Message us on WhatsApp' : 'راسلنا على واتساب'}</a>
     </address>
