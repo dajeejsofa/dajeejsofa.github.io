@@ -33,7 +33,7 @@ const crumbs = [{ name: 'الرئيسية', href: '/' }, { name: 'المعرض',
     )}
     <dl class="mt-6 max-w-xl divide-y divide-line rounded-xl border border-line bg-white">
       <div class="flex justify-between gap-4 p-4"><dt class="text-muted">العنوان</dt><dd class="font-semibold">{fullAddress}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-muted">الهاتف وواتساب</dt><dd><a dir="ltr" class="font-semibold" href={`tel:+965${business.phone}`}>{business.phone}</a></dd></div>
+      <div class="flex justify-between gap-4 p-4"><dt class="text-muted">واتساب</dt><dd><a dir="ltr" class="font-semibold" href={waGeneral()} target="_blank" rel="noopener">{business.phone}</a></dd></div>
       {business.openingHoursText && <div class="flex justify-between gap-4 p-4"><dt class="text-muted">ساعات العمل</dt><dd class="font-semibold">{business.openingHoursText}</dd></div>}
     </dl>
     <div class="mt-6 flex flex-wrap gap-3">
