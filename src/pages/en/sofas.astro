@@ -5,17 +5,18 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProductCardEn from '../../components/ProductCardEn.astro';
 import { business } from '../../data/business';
 import { enProducts, liveEnPages } from '../../lib/en';
+import { sofasOnly, priceFrom } from '../../lib/catalog';
 const products = await enProducts();
 const cats = (await liveEnPages()).filter((p) => p.kind === 'category');
 const site = Astro.site!.toString().replace(/\/$/, '');
 const crumbs = [{ name: 'Home', href: '/en/' }, { name: 'All sofas', href: '/en/sofas/' }];
-const prices = products.map((p) => p.data.price).filter((n): n is number => typeof n === 'number' && n > 0);
-const from = prices.length ? Math.min(...prices) : undefined;
+// أقل سعر للكنب نفسه: بلا أعمال التنجيد والجلسات الأرضية
+const from = priceFrom(sofasOnly(products).filter((p) => !p.data.service));
 ---
 <BaseLayout
   lang="en"
   alternate="/shop/"
-  title={`All Sofas in Kuwait — ${products.length} Designs${from ? ` from ${from} KWD/m` : ''} | ${business.nameEn}`}
+  title={`All Sofas in Kuwait — ${products.length} Designs${from ? `, Sofas from ${from} KWD/m` : ''} | ${business.nameEn}`}
   description={`Browse ${products.length} sofa designs from ${business.nameEn} in Al Dajeej, Kuwait: corner sofas, modern sofas, diwaniya sofas, sofa sets and Arabic majlis, made to measure and priced per metre with fabric included.`}
   noindex={products.length === 0}
   breadcrumbs={crumbs.map((c) => ({ name: c.name, url: `${site}${c.href}` }))}

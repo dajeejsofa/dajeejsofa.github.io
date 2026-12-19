@@ -28,7 +28,9 @@ export interface Props {
 const { title, description, noindex = false, ogImage, faqs, breadcrumbs, product, service, lang = 'ar', alternate, hideReviews = false } = Astro.props;
 const isEn = lang === 'en';
 const brand = isEn ? business.nameEn : business.name;
-const fullTitle = title.includes(brand) ? title : `${title} | ${brand}`;
+// اسم النشاط يُضاف ما دام العنوان لا يطول عن 70 حرفًا (بعده يُقص في جوجل)
+const withBrand = `${title} | ${brand}`;
+const fullTitle = title.includes(brand) || withBrand.length > 70 ? title : withBrand;
 const metaDescription = description?.trim() ? description : isEn ? business.descriptionEn : business.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(ogImage ?? '/og-image.jpg', Astro.site);

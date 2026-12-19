@@ -27,6 +27,10 @@ const description = enProductDescription(product);
 const hours = hoursEn(business.openingHours);
 const hasPrice = typeof d.price === 'number' && d.price > 0;
 
+// عنوان جوجل: أطول صيغة لا تتجاوز 65 حرفًا، فلا يُقص العنوان في النتائج
+const seoTitle =
+  [hasPrice ? `${name} — ${d.price} KWD/m | ${business.nameEn}` : `${name} | ${business.nameEn}`, hasPrice ? `${name} — ${d.price} KWD/m` : name].find((t) => t.length <= 65) ?? name;
+
 const imgs = productImages(product);
 const main = imgs[0];
 const rest = imgs.slice(1);
@@ -57,7 +61,7 @@ const sectionName = section ? enPages.find((p) => p.slug === section.slug)?.name
 <BaseLayout
   lang="en"
   alternate={productUrl(product)}
-  title={hasPrice ? `${name} — ${d.price} KWD/m | ${business.nameEn}` : `${name} | ${business.nameEn}`}
+  title={seoTitle}
   description={`${description} ${business.nameEn}, Al Dajeej, Kuwait. WhatsApp ${business.phone}.`}
   ogImage={ogImg?.src}
   breadcrumbs={crumbs.map((c) => ({ name: c.name, url: `${site}${c.href}` }))}
