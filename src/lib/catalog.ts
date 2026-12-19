@@ -32,6 +32,17 @@ export const productsForService = async (serviceId: string) =>
     serviceId === 'tafseel-kanab' ? !p.data.service && !p.data.inStock : p.data.service === serviceId,
   );
 
+/**
+ * الكنب فقط، بلا الجلسات العربية الأرضية. الجلسة الأرضية أرخص بكثير (من 24) من الكنب (من 41)،
+ * فلا تدخل في حساب «سعر تفصيل الكنب» حتى لا يُعلن للكنب سعر ليس له. سعرها يُعرض وحده باسمها.
+ */
+export const FLOOR_SEATING = 'majalis-arabiya';
+export const sofasOnly = (list: Product[]) => list.filter((p) => p.data.category !== FLOOR_SEATING);
+
+/** عدد النماذج بصيغة عربية سليمة: نموذج واحد، نموذجان، 3 نماذج، 11 نموذجًا */
+export const designsCountAr = (n: number) =>
+  n === 1 ? 'نموذج واحد' : n === 2 ? 'نموذجان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} نماذج` : `${n} نموذجًا`;
+
 /** أقل سعر للمتر بين مجموعة منتجات (للعناوين والأوصاف) */
 export const priceFrom = (list: Product[]) => {
   const prices = list.map((p) => p.data.price).filter((n): n is number => typeof n === 'number' && n > 0);

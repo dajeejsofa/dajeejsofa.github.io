@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { business, fullAddress, returnPolicy } from '../data/business';
-import { categoriesWithProducts, publishedProducts, productsForService, productsIn, priceFrom, priceTextEn, areasOf, fillPrice } from '../lib/catalog';
+import { categoriesWithProducts, publishedProducts, productsForService, productsIn, priceFrom, priceTextEn, areasOf, fillPrice, sofasOnly, FLOOR_SEATING } from '../lib/catalog';
 import { liveEnPages, productsOf } from '../lib/en';
 import { publishedPosts } from '../lib/blog';
 
@@ -11,7 +11,8 @@ export const GET: APIRoute = async ({ site }) => {
   const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
   const cats = await categoriesWithProducts();
   const all = await publishedProducts();
-  const tafseelFrom = priceFrom(await productsForService('tafseel-kanab'));
+  const tafseelFrom = priceFrom(sofasOnly(await productsForService('tafseel-kanab')));
+  const floorFrom = priceFrom(await productsIn(FLOOR_SEATING));
   const tanjeedFrom = priceFrom(await productsForService('tanjeed-kanab'));
   const areas = areasOf(all).map((a) => a.area);
   const en = await liveEnPages();
@@ -32,6 +33,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## الأسعار',
     '- كل الأسعار بالمتر الطولي وشاملة القماش، والكراسي المفردة سعرها بالاتفاق.',
     ...(tafseelFrom ? [`- تفصيل الكنب حسب المقاس: من ${tafseelFrom} د.ك للمتر.`] : []),
+    ...(floorFrom ? [`- المجالس العربية الأرضية: من ${floorFrom} د.ك للمتر.`] : []),
     ...(tanjeedFrom ? [`- تنجيد الكنب بالقماش في المشغل: ${tanjeedFrom} د.ك للمتر.`] : []),
     ...(areas.length ? ['', '## مناطق نفّذنا فيها أعمالًا', `- ${areas.join('، ')}`] : []),
     '',
@@ -42,7 +44,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- ${returnPolicy.text}`,
     '',
     '## الخدمات',
-    ...(await Promise.all(services.map(async (s) => { const list = await productsForService(s.id); return `- [${fillPrice(s.data.h1, list)}](${u(`/${s.id}/`)}): ${fillPrice(s.data.description, list)}`; }))),
+    ...(await Promise.all(services.map(async (s) => { const list = s.id === 'tafseel-kanab' ? sofasOnly(await productsForService(s.id)) : await productsForService(s.id); return `- [${fillPrice(s.data.h1, list)}](${u(`/${s.id}/`)}): ${fillPrice(s.data.description, list)}`; }))),
     `- [معرض الكنب في الضجيج](${u('/maarad-dajeej/')})`,
     '',
     '## المنتجات',
@@ -55,7 +57,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- Location: Katara Complex, Al Dajeej, Kuwait. Phone/WhatsApp: +965${business.phone}. Orders by WhatsApp only; prices in Kuwaiti dinars.`,
     '- All sofas are made to order in our workshop, priced per linear metre with the fabric included. Single armchairs are priced on agreement.',
     '- Upholstery is in fabric, in our workshop. Sofa repair covers sofa legs and foam, in our workshop.',
-    ...(await Promise.all(en.map(async (p) => (p.ar === 'tasleeh-kanab' ? `- [${p.name}](${u(`/en/${p.slug}/`)}): sofa legs and foam, in our workshop.` : `- [${p.name}](${u(`/en/${p.slug}/`)}): ${priceTextEn(await productsOf(p))}, fabric included.`)))),
+    ...(await Promise.all(en.map(async (p) => (p.ar === 'tasleeh-kanab' ? `- [${p.name}](${u(`/en/${p.slug}/`)}): sofa legs and foam, in our workshop.` : `- [${p.name}](${u(`/en/${p.slug}/`)}): ${priceTextEn(p.ar === 'tafseel-kanab' ? sofasOnly(await productsOf(p)) : await productsOf(p))}, fabric included.`)))),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

@@ -7,15 +7,15 @@ import { hoursEn } from '../../data/en';
 import { waLink } from '../../data/whatsapp';
 import { Image } from 'astro:assets';
 import ProductCardEn from '../../components/ProductCardEn.astro';
-import { productsForService, priceTextEn, priceFrom, productImages } from '../../lib/catalog';
+import { productsForService, priceTextEn, priceFrom, sofasOnly, productImages } from '../../lib/catalog';
 import { liveEnPages, productsOf, enProducts, enProductsOf } from '../../lib/en';
 
-const tafseel = await productsForService('tafseel-kanab');
+const tafseel = sofasOnly(await productsForService('tafseel-kanab'));
 const tanjeed = await productsForService('tanjeed-kanab');
 const pages = await liveEnPages();
 const services = pages.filter((p) => p.kind === 'service');
 const cats = pages.filter((p) => p.kind === 'category');
-const svcPrice = await Promise.all(services.map(async (p) => (p.ar === 'tasleeh-kanab' ? '' : priceTextEn(await productsOf(p)))));
+const svcPrice = await Promise.all(services.map(async (p) => (p.ar === 'tasleeh-kanab' ? '' : priceTextEn(p.ar === 'tafseel-kanab' ? tafseel : await productsOf(p)))));
 const hours = hoursEn(business.openingHours);
 const all = await enProducts();
 const latest = all.slice(0, 8);

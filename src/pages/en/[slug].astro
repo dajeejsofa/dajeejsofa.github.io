@@ -7,7 +7,7 @@ import { business, fullAddressEn } from '../../data/business';
 import type { EnPage } from '../../data/en';
 import { hoursEn } from '../../data/en';
 import { waLink } from '../../data/whatsapp';
-import { priceFrom, priceTextEn } from '../../lib/catalog';
+import { priceFrom, priceTextEn, sofasOnly, FLOOR_SEATING } from '../../lib/catalog';
 import { liveEnPages, productsOf, enProductsOf } from '../../lib/en';
 import ProductCardEn from '../../components/ProductCardEn.astro';
 
@@ -19,7 +19,10 @@ export async function getStaticPaths() {
 const { page, all } = Astro.props as { page: EnPage; all: EnPage[] };
 const site = Astro.site!.toString().replace(/\/$/, '');
 const path = `/en/${page.slug}/`;
-const products = await productsOf(page);
+// Sofa price comes from sofas only; Arabic floor seating is cheaper and shown with its own price
+const allOf = await productsOf(page);
+const products = page.ar === 'tafseel-kanab' ? sofasOnly(allOf) : allOf;
+const floorSeating = page.ar === 'tafseel-kanab' ? allOf.filter((p) => p.data.category === FLOOR_SEATING) : [];
 const minPrice = priceFrom(products);
 const cards = await enProductsOf(page);
 const listTitle = page.kind === 'service' ? (page.ar === 'tanjeed-kanab' ? 'Our upholstery work' : page.ar === 'tafseel-kanab' ? 'Custom sofas we have made' : 'Our work') : `${page.name} designs we make`;
@@ -56,6 +59,7 @@ const others = all.filter((p) => p.slug !== page.slug);
     <Breadcrumbs items={crumbs} lang="en" />
     <h1 class="mt-3 text-3xl font-bold leading-snug">{page.h1}</h1>
     {!isRepair && minPrice && <p class="mt-3 text-lg font-semibold">Prices: {price} (linear metre), fabric included.</p>}
+    {floorSeating.length > 0 && <p class="mt-1 text-muted"><a class="underline underline-offset-4" href="/en/arabic-majlis/">Arabic floor seating</a> {priceTextEn(floorSeating)}.</p>}
     <p class="mt-4 max-w-3xl text-lg">{page.intro}</p>
     {page.points.length > 0 && (
       <ul class="mt-4 max-w-3xl list-disc space-y-1 ps-6">
